@@ -18,7 +18,6 @@ import { api } from '@/api/railwayClient';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
 
 const money = c => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
 const money2 = c => `$${(c / 100).toFixed(2)}`;
@@ -337,6 +336,10 @@ export default function Tickets2027() {
         <button onClick={sameAsBuyer} className="text-green-500 text-sm underline">First ticket is me</button>
       </div>
       <p className="text-stone-400 text-sm mb-3">One name per wristband. Buying a gift? Leave names blank and fill them in later from your email.</p>
+      <div className="mb-3 rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 flex gap-3">
+        <span className="text-xl leading-none">🍺</span>
+        <span><b className="text-amber-300">Going to the bar?</b> Tap <b>19+</b> beside each adult who is 19 or older. They get a 19+ wristband so they can buy drinks. Bring photo ID, we check at the gate.</span>
+      </div>
       <div className="space-y-3">
         {units.map(u => {
           const t = byCode[u.code];
@@ -351,13 +354,16 @@ export default function Tickets2027() {
                 const n = ++blankNo[isChild ? 'youth' : 'adult'];
                 return (
                   <div key={i} className="flex items-center gap-3 py-1.5">
-                    <Input placeholder={`${isChild ? 'Youth' : 'Adult'} name (or leave as ${isChild ? 'Youth' : 'Adult'} ${n})`} value={a.name}
+                    <Input placeholder={`${isChild ? 'Youth' : 'Adult'} ${n} name (optional)`} value={a.name}
                       onChange={e => setAttendee(u.uid, i, { name: e.target.value })} className="bg-stone-950 border-stone-700 text-white" />
                     {isChild
-                      ? <span className="text-stone-500 text-xs w-14 shrink-0">Youth</span>
-                      : <label className="flex items-center gap-1.5 text-stone-300 text-sm w-14 shrink-0 cursor-pointer">
-                          <Checkbox checked={a.is19} onCheckedChange={v => setAttendee(u.uid, i, { is19: v === true })} />19+
-                        </label>}
+                      ? <span className="text-stone-500 text-xs w-24 shrink-0 text-center">Youth</span>
+                      : <button type="button" aria-pressed={a.is19} onClick={() => setAttendee(u.uid, i, { is19: !a.is19 })}
+                          className={`shrink-0 w-24 h-9 rounded-md border-2 text-sm font-bold transition-colors ${a.is19
+                            ? 'bg-green-500 border-green-500 text-white'
+                            : 'border-amber-500/60 text-amber-300 hover:bg-amber-500/10'}`}>
+                          {a.is19 ? '✓ 19+' : '19+ ?'}
+                        </button>}
                   </div>
                 );
               })}
@@ -385,7 +391,7 @@ export default function Tickets2027() {
           );
         })}
       </div>
-      <p className="text-stone-400 text-xs mt-3">Age may be verified at the gate. Bring ID if 19+ is checked.</p>
+      <p className="text-stone-400 text-xs mt-3">19+ wristbands are only given with photo ID at the gate.</p>
     </section>
     <button onClick={() => setStep(1)} className="text-stone-400 text-sm mt-4 flex items-center gap-1"><ArrowLeft className="w-4 h-4" /> Back to tickets</button>
     {totalBar('Next: pay', () => next(checkNames, 3), !units.length)}
