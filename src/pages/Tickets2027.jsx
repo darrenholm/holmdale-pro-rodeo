@@ -300,7 +300,7 @@ export default function Tickets2027() {
     {header}
     {errorBox}
     {bundles.length > 0 && <section className="mb-8">
-      <h2 className="text-green-400 font-semibold mb-1 flex items-center gap-2"><Gift className="w-5 h-5" /> Christmas gift idea</h2>
+      <h2 className="text-green-400 text-2xl font-bold mb-1 flex items-center gap-2"><Gift className="w-6 h-6" /> Give the Gift of Bull Riding</h2>
       {bundles[0].onSaleTo && <p className="text-stone-400 text-sm mb-3">On sale until {new Date(bundles[0].onSaleTo).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}. <span className="text-white font-medium">Order by December 18 for shipped delivery before Christmas.</span> Free pickup in Walkerton also available.</p>}
       <div className="space-y-3">{bundles.map(typeCard)}</div>
     </section>}
