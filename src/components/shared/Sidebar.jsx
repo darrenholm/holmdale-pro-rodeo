@@ -49,7 +49,7 @@ export default function Sidebar() {
 
       {ticketsOnSale && (
         <div className="mb-6">
-          <Link to={createPageUrl('Events')}>
+          <Link to={createPageUrl('Tickets2027')}>
             <Button className="w-full bg-stone-900 hover:bg-stone-800 text-white font-semibold gap-2 py-3">
               <Ticket className="w-4 h-4" />
               Buy Tickets

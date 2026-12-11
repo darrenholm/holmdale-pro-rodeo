@@ -21,6 +21,15 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 
 const money = c => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
+const money2 = c => `$${(c / 100).toFixed(2)}`;
+// Same split as the server (lib/hst.js): pre-HST rounded, HST is the rest.
+const splitHst = c => { const pre = Math.round(c / 1.13); return { pre, hst: c - pre }; };
+// "$35.40 + $4.60 HST" under each price, so buyers see the government's share.
+const HstNote = ({ cents, className = '' }) => {
+  if (!cents) return null;
+  const { pre, hst } = splitHst(cents);
+  return <div className={`text-[11px] leading-tight text-stone-500 whitespace-nowrap ${className}`}>{money2(pre)} + {money2(hst)} HST</div>;
+};
 const DAY_KEYS = ['fri', 'sat', 'sun'];
 let uidSeq = 0;
 const newUnit = (type, day) => ({
@@ -28,7 +37,8 @@ const newUnit = (type, day) => ({
   code: type.code,
   day: type.validFor === 'day' ? day : null,
   attendees: [...Array(type.adults + type.children)].map(() => ({ name: '', is19: false })),
-  hoodies: [...Array(type.hoodies || 0)].map(() => ({ size: '', colour: '' }))
+  hoodies: [...Array(type.hoodies || 0)].map(() => ({ size: '', colour: '' })),
+  hats: [...Array(type.hats || 0)].map(() => ({ style: '' }))
 });
 
 function unitPrice(type, day) {
@@ -62,7 +72,7 @@ export default function Tickets2027() {
   const bundles = types.filter(t => t.isBundle);
   const dayTypes = types.filter(t => !t.isBundle && t.validFor === 'day');
   const weekendTypes = types.filter(t => !t.isBundle && t.validFor === 'weekend');
-  const hasHoodies = units.some(u => (byCode[u.code]?.hoodies || 0) > 0);
+  const hasHoodies = units.some(u => (byCode[u.code]?.hoodies || 0) + (byCode[u.code]?.hats || 0) > 0);
 
   const ticketsTotal = units.reduce((s, u) => s + (unitPrice(byCode[u.code], u.day) || 0), 0);
 
@@ -77,7 +87,7 @@ export default function Tickets2027() {
     const t = setTimeout(() => {
       api.publicPost('/tickets-2027/shipping-quote', {
         buyer, shipping: { method: 'ship', address: { ...addr, name: buyer.name } },
-        items: units.map(u => ({ code: u.code, day: u.day, attendees: u.attendees, hoodies: u.hoodies }))
+        items: units.map(u => ({ code: u.code, day: u.day, attendees: u.attendees, hoodies: u.hoodies, hats: u.hats }))
       }).then(r => setShipQuote({ cents: r.shipping_cents, label: r.label }))
         .catch(() => setShipQuote({ cents: catalog?.shipFlatCents || 0, label: 'Shipping' }));
     }, 600);
@@ -131,6 +141,8 @@ export default function Tickets2027() {
     : { ...u, attendees: u.attendees.map((a, j) => j === i ? { ...a, ...patch } : a) }));
   const setHoodie = (uid, i, patch) => setUnits(us => us.map(u => u.uid !== uid ? u
     : { ...u, hoodies: u.hoodies.map((h, j) => j === i ? { ...h, ...patch } : h) }));
+  const setHat = (uid, i, style) => setUnits(us => us.map(u => u.uid !== uid ? u
+    : { ...u, hats: u.hats.map((h, j) => j === i ? { style } : h) }));
   const sameAsBuyer = () => {
     if (!units.length) return;
     setAttendee(units[0].uid, 0, { name: buyer.name });
@@ -141,11 +153,12 @@ export default function Tickets2027() {
     if (!buyer.name.trim()) return 'Enter your name';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email.trim())) return 'Enter a valid email so we can send your tickets';
     for (const u of units) for (const h of u.hoodies) if (!h.size || !h.colour) return 'Pick a size and colour for each hoodie';
+    for (const u of units) for (const h of u.hats) if (!h.style) return 'Pick trucker or cowboy for each hat';
     return null;
   }
   function checkDelivery() {
     if (!hasHoodies) return null;
-    if (!shipping.method) return 'Choose shipping or pickup for the hoodie';
+    if (!shipping.method) return 'Choose shipping or pickup for your gear';
     if (shipping.method === 'ship') {
       const a = shipping.address;
       if (!a.street.trim() || !a.city.trim() || !a.province.trim() || !a.postal_code.trim()) return 'Enter the full shipping address';
@@ -162,7 +175,7 @@ export default function Tickets2027() {
     try {
       const res = await api.publicPost('/moneris/named-ticket-checkout', {
         buyer,
-        items: units.map(u => ({ code: u.code, day: u.day, attendees: u.attendees, hoodies: u.hoodies })),
+        items: units.map(u => ({ code: u.code, day: u.day, attendees: u.attendees, hoodies: u.hoodies, hats: u.hats })),
         shipping: hasHoodies ? { method: shipping.method, address: { ...shipping.address, name: buyer.name } } : null
       });
       codeRef.current = res.confirmation_code;
@@ -178,8 +191,12 @@ export default function Tickets2027() {
 
   // ── Screens ──
   const shell = children => (
-    <div className="min-h-screen bg-stone-950 pt-24 pb-20 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">{children}</div>
+    <div className="min-h-screen bg-stone-950 pb-20">
+      <div className="relative h-56 sm:h-72 overflow-hidden">
+        <img src="/images/holmdale-2026-crowd-night.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-stone-950" />
+      </div>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 -mt-28 sm:-mt-36 relative">{children}</div>
     </div>
   );
 
@@ -187,9 +204,9 @@ export default function Tickets2027() {
     <div className="bg-stone-900 border border-stone-800 rounded-2xl p-8 text-center">
       <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
       <h1 className="text-2xl font-bold text-white mb-2">You're all set!</h1>
-      <p className="text-stone-300">Order <span className="font-mono text-amber-400">{done.code}</span></p>
+      <p className="text-stone-300">Order <span className="font-mono text-green-500">{done.code}</span></p>
       <p className="text-stone-400 mt-3">Your tickets and QR code are on their way to <span className="text-white">{done.email}</span>. Use the <b>Manage names</b> button in that email to fill in or change names any time before the rodeo.</p>
-      <Link to={createPageUrl('Home')}><Button className="mt-6 bg-amber-400 hover:bg-amber-500 text-stone-900">Back to Home</Button></Link>
+      <Link to={createPageUrl('Home')}><Button className="mt-6 bg-green-500 hover:bg-green-600 text-white">Back to Home</Button></Link>
     </div>
   );
 
@@ -212,11 +229,13 @@ export default function Tickets2027() {
 
   const header = (
     <div className="mb-6">
-      <h1 className="text-3xl font-bold text-white">2027 Tickets</h1>
-      <p className="text-stone-400">Holmdale Pro Rodeo · July 30 – August 1, 2027 · All prices include HST</p>
+      <p className="text-green-400 text-sm font-semibold tracking-widest uppercase">Holmdale Pro Rodeo</p>
+      <h1 className="text-4xl sm:text-5xl font-bold text-white drop-shadow">2027 Tickets</h1>
+      <p className="text-stone-300 mt-1">Civic Holiday weekend · July 30 – August 1, 2027 · Walkerton, ON</p>
+      <p className="text-stone-400 text-sm mt-1">Prices include HST. The HST portion is shown under each price.</p>
       <div className="flex gap-2 mt-4 text-sm">
         {['Choose', 'Names', 'Pay'].map((s, i) => (
-          <span key={s} className={`px-3 py-1 rounded-full ${step === i + 1 ? 'bg-amber-400 text-stone-900 font-semibold' : 'bg-stone-800 text-stone-400'}`}>{i + 1}. {s}</span>
+          <span key={s} className={`px-3 py-1 rounded-full ${step === i + 1 ? 'bg-green-500 text-white font-semibold' : 'bg-stone-800 text-stone-400'}`}>{i + 1}. {s}</span>
         ))}
       </div>
     </div>
@@ -232,9 +251,9 @@ export default function Tickets2027() {
     <div className="sticky bottom-0 mt-6 -mx-4 sm:mx-0 bg-stone-900/95 backdrop-blur border-t sm:border sm:rounded-xl border-stone-800 px-4 py-3 flex items-center justify-between gap-3">
       <div>
         <div className="text-white font-bold text-lg">{money(total)}</div>
-        <div className="text-stone-400 text-xs">{units.length} item{units.length === 1 ? '' : 's'}{shipCents ? ' + shipping' : ''} · HST included</div>
+        <div className="text-stone-400 text-xs">{units.length} item{units.length === 1 ? '' : 's'}{shipCents ? ' + shipping' : ''} · includes {money2(splitHst(ticketsTotal).hst + (shipCents ? splitHst(shipCents).hst : 0))} HST</div>
       </div>
-      <Button disabled={disabled} onClick={onClick} className="bg-amber-400 hover:bg-amber-500 text-stone-900 font-semibold">{label}</Button>
+      <Button disabled={disabled} onClick={onClick} className="bg-green-500 hover:bg-green-600 text-white font-semibold">{label}</Button>
     </div>
   );
 
@@ -246,21 +265,22 @@ export default function Tickets2027() {
       <div key={day || 'w'} className="flex items-center justify-between gap-2 bg-stone-950/60 rounded-lg px-3 py-2">
         <div className="text-sm">
           <span className="text-white">{day ? catalog.days[day].label : 'Fri–Sun'}</span>
-          <span className="text-amber-400 font-semibold ml-2">{price === 0 ? 'Free' : money(price)}</span>
+          <span className="text-green-400 font-semibold ml-2">{price === 0 ? 'Free' : money(price)}</span>
+          <HstNote cents={price} />
         </div>
         <div className="flex items-center gap-2">
           <button aria-label="Remove one" disabled={!n} onClick={() => removeOne(type.code, day)} className="w-8 h-8 rounded-full bg-stone-800 text-white disabled:opacity-30 flex items-center justify-center"><Minus className="w-4 h-4" /></button>
           <span className="w-5 text-center text-white">{n}</span>
-          <button aria-label="Add one" onClick={() => add(type, day)} className="w-8 h-8 rounded-full bg-amber-400 text-stone-900 flex items-center justify-center"><Plus className="w-4 h-4" /></button>
+          <button aria-label="Add one" onClick={() => add(type, day)} className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center"><Plus className="w-4 h-4" /></button>
         </div>
       </div>
     );
   };
 
   const typeCard = type => (
-    <div key={type.code} className={`rounded-xl border p-4 ${type.isBundle ? 'border-amber-500/50 bg-amber-950/20' : 'border-stone-800 bg-stone-900'}`}>
+    <div key={type.code} className={`rounded-xl border p-4 ${type.isBundle ? 'border-green-600/50 bg-green-950/20' : 'border-stone-800 bg-stone-900'}`}>
       <div className="flex items-start gap-3 mb-3">
-        {type.isBundle ? <Gift className="w-5 h-5 text-amber-400 mt-0.5" /> : <Ticket className="w-5 h-5 text-stone-400 mt-0.5" />}
+        {type.isBundle ? <Gift className="w-5 h-5 text-green-500 mt-0.5" /> : <Ticket className="w-5 h-5 text-stone-400 mt-0.5" />}
         <div>
           <h3 className="text-white font-semibold">{type.label}</h3>
           {type.description && <p className="text-stone-400 text-sm">{type.description}</p>}
@@ -278,8 +298,8 @@ export default function Tickets2027() {
     {header}
     {errorBox}
     {bundles.length > 0 && <section className="mb-8">
-      <h2 className="text-amber-400 font-semibold mb-1 flex items-center gap-2"><Gift className="w-5 h-5" /> Christmas Gear Up bundles</h2>
-      {bundles[0].onSaleTo && <p className="text-stone-400 text-sm mb-3">Ticket + Rodeo Hoodie. On sale until {new Date(bundles[0].onSaleTo).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}.</p>}
+      <h2 className="text-green-400 font-semibold mb-1 flex items-center gap-2"><Gift className="w-5 h-5" /> Christmas gift idea</h2>
+      {bundles[0].onSaleTo && <p className="text-stone-400 text-sm mb-3">On sale until {new Date(bundles[0].onSaleTo).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}.</p>}
       <div className="space-y-3">{bundles.map(typeCard)}</div>
     </section>}
     {dayTypes.length > 0 && <section className="mb-8">
@@ -310,7 +330,7 @@ export default function Tickets2027() {
     <section className="mb-2">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-white font-semibold">Who's coming?</h2>
-        <button onClick={sameAsBuyer} className="text-amber-400 text-sm underline">First ticket is me</button>
+        <button onClick={sameAsBuyer} className="text-green-500 text-sm underline">First ticket is me</button>
       </div>
       <p className="text-stone-400 text-sm mb-3">One name per wristband. Buying a gift? Leave names blank and fill them in later from your email.</p>
       <div className="space-y-3">
@@ -349,6 +369,14 @@ export default function Tickets2027() {
                   </select>
                 </div>
               ))}
+              {u.hats.length > 0 && <div className="mt-3 pt-3 border-t border-stone-800 grid grid-cols-2 gap-3">
+                {u.hats.map((h, i) => (
+                  <select key={`hat${i}`} aria-label={`Hat ${i + 1}`} value={h.style} onChange={e => setHat(u.uid, i, e.target.value)} className="h-9 rounded-md bg-stone-950 border border-stone-700 text-white px-2">
+                    <option value="">Hat {i + 1}: trucker or cowboy…</option>
+                    {(catalog.hatStyles || []).map(st => <option key={st}>{st}</option>)}
+                  </select>
+                ))}
+              </div>}
             </div>
           );
         })}
@@ -364,11 +392,11 @@ export default function Tickets2027() {
     {header}
     {errorBox}
     {hasHoodies && <section className="rounded-xl border border-stone-800 bg-stone-900 p-4 mb-6">
-      <h2 className="text-white font-semibold mb-3">Hoodie delivery</h2>
+      <h2 className="text-white font-semibold mb-3">Delivery for your hoodies and hats</h2>
       <div className="grid sm:grid-cols-2 gap-3 mb-3">
         {[['ship', 'Ship it to me'], ['pickup', 'Pick up · free']].map(([m, label]) => (
           <button key={m} onClick={() => { setShipping({ ...shipping, method: m }); setFormError(null); }}
-            className={`rounded-lg border px-3 py-3 text-left ${shipping.method === m ? 'border-amber-400 bg-amber-950/30 text-white' : 'border-stone-700 text-stone-300'}`}>{label}</button>
+            className={`rounded-lg border px-3 py-3 text-left ${shipping.method === m ? 'border-green-500 bg-green-950/30 text-white' : 'border-stone-700 text-stone-300'}`}>{label}</button>
         ))}
       </div>
       {shipping.method === 'pickup' && <p className="text-stone-400 text-sm">We'll email you when it's ready to pick up.</p>}
@@ -396,7 +424,14 @@ export default function Tickets2027() {
         );
       })}
       {shipCents > 0 && <div className="flex justify-between text-sm py-1 text-stone-300"><span>Shipping</span><span>{money(shipCents)}</span></div>}
-      <div className="flex justify-between border-t border-stone-800 mt-2 pt-2 text-white font-bold"><span>Total (HST included)</span><span>{money(total)}</span></div>
+      {(() => {
+        const hst = splitHst(ticketsTotal).hst + (shipCents ? splitHst(shipCents).hst : 0);
+        return <>
+          <div className="flex justify-between border-t border-stone-800 mt-2 pt-2 text-sm text-stone-300"><span>Price before HST</span><span>{money2(total - hst)}</span></div>
+          <div className="flex justify-between text-sm py-1 text-stone-300"><span>HST (13%)</span><span>{money2(hst)}</span></div>
+          <div className="flex justify-between border-t border-stone-800 mt-1 pt-2 text-white font-bold"><span>Total</span><span>{money2(total)}</span></div>
+        </>;
+      })()}
     </section>
 
     <div id="monerisCheckout" className={checkoutTicket ? 'mt-6 bg-white rounded-xl min-h-[500px]' : ''} />

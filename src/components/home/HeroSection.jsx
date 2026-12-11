@@ -38,7 +38,7 @@ export default function HeroSection() {
             <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: `url('/images/92a6935-alvinstonrodeo2023-sunday-2.jpg')`
+          backgroundImage: `url('/images/holmdale-2026-flag-arena.jpg')`
         }}>
 
                 <div className="absolute inset-0 bg-black/60" />
@@ -68,7 +68,7 @@ export default function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }} className="flex justify-end md:justify-center">
 
-                    <span className="bg-green-600/20 text-green-400 mt-48 mb-1 pt-1 pr-16 pl-20 text-sm font-medium text-center uppercase tracking-wider rounded-full inline-block border border-green-500/30 -mb-4">COMING SOON — SAVE THE DATE
+                    <span className="bg-green-600/20 text-green-400 mt-48 mb-1 pt-1 pr-16 pl-20 text-sm font-medium text-center uppercase tracking-wider rounded-full inline-block border border-green-500/30 -mb-4">{ticketsOnSale ? '2027 TICKETS ON SALE NOW' : 'COMING SOON — SAVE THE DATE'}
 
           </span>
                 </motion.div>
@@ -148,7 +148,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.4 }}>
 
                     {ticketsOnSale && (
-                        <Link to={createPageUrl('Events')}>
+                        <Link to={createPageUrl('Tickets2027')}>
                             <Button
                 size="lg"
                 className="bg-green-500 hover:bg-green-600 text-stone-900 px-8 py-6 text-lg font-semibold transition-all duration-300 gap-2">

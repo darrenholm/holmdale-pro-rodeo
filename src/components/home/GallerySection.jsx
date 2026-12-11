@@ -3,8 +3,20 @@ import { motion } from 'framer-motion';
 
 const images = [
     {
-        url: '/images/92a9412-alvinstonrodeo2023-sunday.jpg',
-        title: 'Bull Riding'
+        url: '/images/holmdale-2026-chute-tower.jpg',
+        title: 'Chute Tower Seats'
+    },
+    {
+        url: '/images/holmdale-2026-crowd-night.jpg',
+        title: 'Packed Stands'
+    },
+    {
+        url: '/images/holmdale-2026-tent-crowd.jpg',
+        title: 'The Bar Tent'
+    },
+    {
+        url: '/images/holmdale-2026-mechanical-bull.jpg',
+        title: 'Ride the Bull'
     },
     {
         url: '/images/pxl-20250802-230419309.jpg',

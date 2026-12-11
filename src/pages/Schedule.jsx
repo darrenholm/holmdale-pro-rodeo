@@ -11,9 +11,9 @@ const days = [
 {
   day: 'Friday',
   date: 'July 30',
-  accent: 'FREE EVENT',
+  accent: 'TEAM PENNING',
   items: [
-  { time: '1:00 PM', what: 'Team Penning', detail: 'Western Ontario Team Penning Association sanctioned event — free to watch!' },
+  { time: '1:00 PM', what: 'Team Penning', detail: 'Western Ontario Team Penning Association sanctioned event. $10 adults, youth free.' },
   { time: '5:00 PM', what: 'Wing Night', detail: 'Kick off rodeo weekend right — come hungry.' }]
 },
 {
@@ -142,6 +142,9 @@ export default function Schedule() {
                         <p className="text-stone-400 mt-3">
                             Here's how each performance unfolds, start to finish.
                         </p>
+                        <p className="inline-block mt-3 px-3 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300 text-sm font-semibold">
+                            Subject to change
+                        </p>
                     </div>
 
                     <Card className="bg-stone-900 border-stone-800 p-6 md:p-8">
@@ -182,11 +185,11 @@ export default function Schedule() {
                             Don't Miss the Action
                         </h2>
                         <p className="text-stone-900/80 mb-6">
-                            This event is expected to sell out. Online: $35 adult / $80 family +HST.
-                            At the gate: $40 adult / $90 family, HST included.
+                            This event is expected to sell out. Saturday or Sunday: $40 adult, $15 youth (6–12),
+                            $95 family (2 adults + 2 youth). Weekend pass $70. All prices include HST.
                             Buy online to lock in your spot before it sells out — and skip the gate lineup!
                         </p>
-                        <Link to={createPageUrl('Events')}>
+                        <Link to={createPageUrl('Tickets2027')}>
                             <Button className="bg-stone-950 hover:bg-stone-800 text-white font-semibold gap-2 text-lg px-8 py-3">
                                 <Ticket className="w-5 h-5" />
                                 Buy Tickets

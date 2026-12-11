@@ -57,7 +57,7 @@ export default function Navbar() {
                 </Link>
               ))}
               {ticketsOnSale && (
-                <Link to={createPageUrl('Events')}>
+                <Link to={createPageUrl('Tickets2027')}>
                   <Button className="bg-green-500 hover:bg-green-600 text-stone-900 font-semibold gap-2">
                     <Ticket className="w-4 h-4" />
                     Buy Tickets
@@ -94,7 +94,7 @@ export default function Navbar() {
                 </Link>
               ))}
               {ticketsOnSale && (
-                <Link to={createPageUrl('Events')} onClick={() => setIsMobileMenuOpen(false)}>
+                <Link to={createPageUrl('Tickets2027')} onClick={() => setIsMobileMenuOpen(false)}>
                   <Button className="bg-green-500 hover:bg-green-600 text-stone-900 font-semibold gap-2 mt-4 text-lg px-8 py-3">
                     <Ticket className="w-5 h-5" />
                     Buy Tickets

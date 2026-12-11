@@ -113,7 +113,7 @@ export default function FeaturedEvents({ events = [], isLoading }) {
                                                             ${event.general_price || 30}
                                                         </span>
                                                     </div>
-                                                    <Link to={`${createPageUrl('BuyTickets')}?eventId=${event.id}`}>
+                                                    <Link to={createPageUrl('Tickets2027')}>
                                                         <Button className="bg-green-500 hover:bg-green-600 text-stone-900 font-semibold gap-2">
                                                             <Ticket className="w-4 h-4" />
                                                             Buy Tickets

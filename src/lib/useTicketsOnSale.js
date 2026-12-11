@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { useFeatureFlags } from '@/lib/useFeatureFlags';
 
 const API = import.meta.env.VITE_RAILWAY_API_URL || 'https://api.holmdalerodeo.ca/api';
 
@@ -53,22 +52,19 @@ export function isEventSellable(event, ticketsOnSale) {
  *   - An outage must never be able to open sales for an event that has none.
  */
 export function useTicketsOnSale() {
-  const { data: flags, isLoading: flagsLoading, isError: flagsError } = useFeatureFlags();
-
-  const { data: events, isLoading: eventsLoading, isError: eventsError } = useQuery({
-    queryKey: ['events', 'sellable-window'],
+  // 2027 on: the named-ticket catalog is the switch. It only lists types that
+  // are active and inside their sale window, so taking every type off sale
+  // (scripts/set-ticket-price.js --close 2027) hides every Buy Tickets button.
+  // Fails closed while loading or if the API is down.
+  const { data } = useQuery({
+    queryKey: ['tickets-2027', 'catalog-on-sale'],
     queryFn: async () => {
-      const res = await fetch(`${API}/events`);
-      if (!res.ok) throw new Error('Failed to fetch events');
+      const res = await fetch(`${API}/tickets-2027/catalog`);
+      if (!res.ok) throw new Error('Failed to fetch ticket catalog');
       return res.json();
     },
     staleTime: 60_000,
     retry: false
   });
-
-  if (flagsLoading || flagsError || !flags) return false;
-  if (!flags.online_admission?.enabled) return false;
-
-  if (eventsLoading || eventsError || !Array.isArray(events)) return false;
-  return events.some(isFutureEvent);
+  return Array.isArray(data?.types) && data.types.length > 0;
 }

@@ -51,7 +51,7 @@ export default function CTASection() {
                         Check out our upcoming events!
                     </p>
                     
-                    <Link to={createPageUrl('Events')}>
+                    <Link to={createPageUrl('Tickets2027')}>
                         <Button className="bg-green-500 hover:bg-green-600 text-stone-900 font-semibold px-8 py-6 text-lg">
                             View Events
                             <ArrowRight className="w-5 h-5 ml-2" />
