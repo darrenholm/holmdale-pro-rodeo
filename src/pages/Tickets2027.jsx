@@ -95,7 +95,6 @@ export default function Tickets2027() {
   }, [addrReady, addr.street, addr.city, addr.province, addr.postal_code, units.length]);
 
   const shipCents = !hasHoodies ? 0
-    : shipping.method === 'local' ? (catalog?.localDeliveryCents || 0)
     : shipping.method === 'ship' && shipQuote && shipQuote !== 'loading' ? shipQuote.cents : 0;
   const total = ticketsTotal + shipCents;
 
@@ -160,12 +159,11 @@ export default function Tickets2027() {
   }
   function checkDelivery() {
     if (!hasHoodies) return null;
-    if (!shipping.method) return 'Choose shipping, local drop-off or pickup for your gear';
-    if (shipping.method === 'ship' || shipping.method === 'local') {
+    if (!shipping.method) return 'Choose shipping or pickup for your gear';
+    if (shipping.method === 'ship') {
       const a = shipping.address;
       if (!a.street.trim() || !a.city.trim() || !a.province.trim() || !a.postal_code.trim()) return 'Enter the full address';
-      if (shipping.method === 'local' && !/^N0G/i.test(a.postal_code.replace(/\s/g, ''))) return 'Local drop-off is for Walkerton-area postal codes (N0G). Choose shipping or pickup instead.';
-      if (shipping.method === 'ship' && (!shipQuote || shipQuote === 'loading')) return 'One moment, still getting the shipping price';
+      if ((!shipQuote || shipQuote === 'loading')) return 'One moment, still getting the shipping price';
     }
     return null;
   }
@@ -302,7 +300,7 @@ export default function Tickets2027() {
     {errorBox}
     {bundles.length > 0 && <section className="mb-8">
       <h2 className="text-green-400 font-semibold mb-1 flex items-center gap-2"><Gift className="w-5 h-5" /> Christmas gift idea</h2>
-      {bundles[0].onSaleTo && <p className="text-stone-400 text-sm mb-3">On sale until {new Date(bundles[0].onSaleTo).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}. <span className="text-white font-medium">Order by December 18 for shipped delivery before Christmas.</span> Pickup and local drop-off in Walkerton also available.</p>}
+      {bundles[0].onSaleTo && <p className="text-stone-400 text-sm mb-3">On sale until {new Date(bundles[0].onSaleTo).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'America/Toronto' })}. <span className="text-white font-medium">Order by December 18 for shipped delivery before Christmas.</span> Free pickup in Walkerton also available.</p>}
       <div className="space-y-3">{bundles.map(typeCard)}</div>
     </section>}
     {dayTypes.length > 0 && <section className="mb-8">
@@ -396,15 +394,14 @@ export default function Tickets2027() {
     {errorBox}
     {hasHoodies && <section className="rounded-xl border border-stone-800 bg-stone-900 p-4 mb-6">
       <h2 className="text-white font-semibold mb-3">Delivery for your hoodies and hats</h2>
-      <div className="grid sm:grid-cols-3 gap-3 mb-3">
-        {[['ship', 'Ship it to me'], ['local', `Local drop-off · ${money(catalog.localDeliveryCents || 0)}`], ['pickup', 'Pick up · free']].map(([m, label]) => (
+      <div className="grid sm:grid-cols-2 gap-3 mb-3">
+        {[['ship', 'Ship it to me'], ['pickup', 'Pick up · free']].map(([m, label]) => (
           <button key={m} onClick={() => { setShipping({ ...shipping, method: m }); setFormError(null); }}
             className={`rounded-lg border px-3 py-3 text-left ${shipping.method === m ? 'border-green-500 bg-green-950/30 text-white' : 'border-stone-700 text-stone-300'}`}>{label}</button>
         ))}
       </div>
       {shipping.method === 'pickup' && <p className="text-stone-400 text-sm">Pick up at <span className="text-white">{catalog.pickupPlace}</span>. We'll email you when it's ready.</p>}
-      {shipping.method === 'local' && <p className="text-stone-400 text-sm mb-3">We drop it off in Walkerton and nearby (postal codes starting N0G).</p>}
-      {(shipping.method === 'ship' || shipping.method === 'local') && <div className="grid sm:grid-cols-2 gap-3">
+      {shipping.method === 'ship' && <div className="grid sm:grid-cols-2 gap-3">
         {[['street', 'Street address'], ['city', 'City / town'], ['province', 'Province'], ['postal_code', 'Postal code']].map(([k, ph]) => (
           <Input key={k} placeholder={ph} value={shipping.address[k]} className="bg-stone-950 border-stone-700 text-white"
             onChange={e => setShipping({ ...shipping, address: { ...shipping.address, [k]: e.target.value } })} />
@@ -428,7 +425,7 @@ export default function Tickets2027() {
           </div>
         );
       })}
-      {shipCents > 0 && <div className="flex justify-between text-sm py-1 text-stone-300"><span>{shipping.method === 'local' ? 'Local drop-off' : 'Shipping'}</span><span>{money(shipCents)}</span></div>}
+      {shipCents > 0 && <div className="flex justify-between text-sm py-1 text-stone-300"><span>Shipping</span><span>{money(shipCents)}</span></div>}
       {(() => {
         const hst = splitHst(ticketsTotal).hst + (shipCents ? splitHst(shipCents).hst : 0);
         return <>
