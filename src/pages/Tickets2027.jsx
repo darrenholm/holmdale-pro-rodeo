@@ -50,7 +50,7 @@ export default function Tickets2027() {
   const [loadError, setLoadError] = useState(null);
   const [step, setStep] = useState(1);
   const [units, setUnits] = useState([]);
-  const [buyer, setBuyer] = useState({ name: '', email: '', phone: '' });
+  const [buyer, setBuyer] = useState({ name: '', email: '', phone: '', postal_code: '' });
   const [shipping, setShipping] = useState({ method: '', address: { street: '', city: '', province: 'ON', postal_code: '' } });
   const [formError, setFormError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -153,6 +153,8 @@ export default function Tickets2027() {
   function checkNames() {
     if (!buyer.name.trim()) return 'Enter your name';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email.trim())) return 'Enter a valid email so we can send your tickets';
+    const pc = buyer.postal_code.toUpperCase().replace(/\s+/g, '');
+    if (!/^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(pc) && !/^\d{5}(-?\d{4})?$/.test(pc)) return 'Enter your postal code (the one on your card)';
     for (const u of units) for (const h of u.hoodies) if (!h.size || !h.colour) return 'Pick a size and colour for each hoodie';
     for (const u of units) for (const h of u.hats) if (!h.style) return 'Pick trucker or cowboy for each hat';
     return null;
@@ -321,10 +323,11 @@ export default function Tickets2027() {
     {errorBox}
     <section className="rounded-xl border border-stone-800 bg-stone-900 p-4 mb-6">
       <h2 className="text-white font-semibold mb-3">Your details</h2>
-      <div className="grid sm:grid-cols-3 gap-3">
+      <div className="grid sm:grid-cols-2 gap-3">
         <Input placeholder="Your name" value={buyer.name} onChange={e => setBuyer({ ...buyer, name: e.target.value })} className="bg-stone-950 border-stone-700 text-white" />
         <Input type="email" placeholder="Email (tickets go here)" value={buyer.email} onChange={e => setBuyer({ ...buyer, email: e.target.value })} className="bg-stone-950 border-stone-700 text-white" />
         <Input type="tel" placeholder="Phone" value={buyer.phone} onChange={e => setBuyer({ ...buyer, phone: e.target.value })} className="bg-stone-950 border-stone-700 text-white" />
+        <Input placeholder="Postal code (on your card)" autoComplete="postal-code" maxLength={10} value={buyer.postal_code} onChange={e => setBuyer({ ...buyer, postal_code: e.target.value.toUpperCase() })} className="bg-stone-950 border-stone-700 text-white" />
       </div>
     </section>
 
